@@ -1,6 +1,6 @@
 #  Full-Stack ChatGPT RAG with Valkey & Qdrant
 
-A production-grade, asynchronous Retrieval-Augmented Generation (RAG) conversational AI application. Built with **FastAPI**, **Valkey Queue (Docker)**, **Qdrant Vector Database (Docker)**, **OpenAI Embeddings & Chat Completion (Streaming)**, and a **ChatGPT-style UI (HTML, CSS, Bootstrap 5, Vanilla JS, and jQuery)**.
+A production-grade, asynchronous Retrieval-Augmented Generation (RAG) conversational AI application. Built with **FastAPI**, **Valkey Queue (Docker)**, **Qdrant Vector Database (Docker)**, **OpenAI Embeddings & Chat Completion (Streaming)**, and a **ChatGPT-style React UI (React 19, Vite, Platform-Native CSS)**.
 
 ---
 
@@ -76,90 +76,71 @@ rag-chatbot/
 │           └── routes_chat.py     # RAG streaming & synchronous chat endpoints
 │
 └── frontend/
-    ├── index.html                 # ChatGPT-style web interface
-    ├── css/
-    │   └── style.css              # Dark theme styling, animations & markdown formatting
-    ├── js/
-    │   ├── api.js                 # API abstraction & SSE streaming reader
-    │   ├── utils.js               # Markdown parser & string formatters
-    │   └── app.js                 # UI controller, dropzone, poller, & chat loop
-    └── assets/
-        └── icons/                 # SVG icons (bot, user, paperclip, send)
+    ├── package.json               # Frontend dependencies & Vite scripts
+    ├── vite.config.js             # Vite configuration with API proxy
+    ├── index.html                 # React root HTML entry point
+    ├── public/
+    │   └── assets/icons/          # Static SVG icons (bot, user, paperclip, send)
+    └── src/
+        ├── main.jsx               # React 19 application mount
+        ├── App.jsx                # Top-level state & queue polling orchestrator
+        ├── index.css              # Obsidian & Emerald dark theme styles
+        ├── components/
+        │   ├── Sidebar.jsx        # PDF drag-and-drop, Valkey progress & doc management
+        │   ├── ChatNavbar.jsx     # Header navigation bar & model pills
+        │   ├── ChatArea.jsx       # Message feed, prompt suggestions & input capsule
+        │   ├── MessageItem.jsx    # User/assistant bubbles, streaming cursor & markdown
+        │   └── CitationsBox.jsx   # Collapsible grounded source accordion
+        ├── services/
+        │   └── api.js             # Platform-native API client & SSE stream reader
+        └── utils/
+            └── markdown.js        # Markdown parser using marked
 ```
 
 ---
 
-##  Quickstart Guide
+##  Quickstart Guide (One-Command Docker Startup)
 
-### 1. Prerequisites
-- [Docker & Docker Compose](https://www.docker.com/)
-- [Python 3.10+](https://www.python.org/)
-- An [OpenAI API Key](https://platform.openai.com/api-keys)
+### 1. Configure Environment Variables
 
----
-
-### 2. Start Valkey & Qdrant Containers
-
-Run Docker Compose from the root directory:
-
-```bash
-docker compose up -d
-```
-
-Verify that both containers are running healthy:
-
-```bash
-docker ps
-```
-You should see:
-- `rag_valkey_queue` on port `6379`
-- `rag_qdrant_vectordb` on ports `6333` & `6334`
-
----
-
-### 3. Setup Backend Environment
-
-Create and activate a Python virtual environment:
-
-```bash
-# Windows
-python -m venv venv
-.\venv\Scripts\activate
-
-# macOS / Linux
-python3 -m venv venv
-source venv/bin/activate
-```
-
-Install backend dependencies:
-
-```bash
-pip install -r backend/requirements.txt
-```
-
----
-
-### 4. Configure Environment Variables
-
-Copy `.env.example` to `.env` and add your OpenAI API Key:
+Copy `.env.example` to `.env` and set your OpenAI API key:
 
 ```bash
 cp .env.example .env
 ```
 
-Edit `.env`:
+Ensure `.env` contains your key:
 ```ini
 OPENAI_API_KEY=sk-proj-yourActualOpenAIKeyHere
-EMBEDDING_MODEL=text-embedding-3-small
-CHAT_MODEL=gpt-4o-mini
-
-VALKEY_HOST=localhost
-VALKEY_PORT=6379
-
-QDRANT_HOST=localhost
-QDRANT_PORT=6333
-QDRANT_COLLECTION_NAME=rag_documents
 ```
+
+---
+
+### 2. Launch the Entire System with Docker
+
+Run a single command from the project root:
+
+```bash
+docker compose up -d --build
+```
+
+Docker Compose will automatically start:
+-  **React Frontend**: [http://localhost:3000](http://localhost:3000)
+- ⚡ **FastAPI Backend**: [http://localhost:8000](http://localhost:8000) (Swagger Docs: [http://localhost:8000/docs](http://localhost:8000/docs))
+- ⚙️ **Valkey Queue Worker**: Consuming background PDF indexing jobs
+- 📬 **Valkey Message Broker**: `localhost:6379`
+- 🎯 **Qdrant Vector Database**: `localhost:6333`
+
+Verify all containers are running:
+```bash
+docker ps
+```
+
+---
+
+## 🛠️ Alternative: Manual Local Development (Without Docker Compose for Backend/Frontend)
+
+If you prefer running Python and Vite directly on your host machine while running Valkey and Qdrant in Docker:
 
 ---
 
@@ -181,16 +162,34 @@ python backend/app/workers/worker.py
 
 ---
 
-### 6. Start the FastAPI Web Server
+### 6. Setup and Build Frontend (React + Vite)
 
-In a second terminal (with the virtual environment activated), start the FastAPI server:
+In a second terminal, install frontend dependencies and build for production:
+
+```bash
+cd frontend
+npm install
+npm run build
+```
+
+*(Optional for frontend development with Hot Module Replacement)*:
+```bash
+npm run dev
+# Vite dev server will run on http://localhost:3000 with API proxy to http://localhost:8000
+```
+
+---
+
+### 7. Start the FastAPI Web Server
+
+In a third terminal (with the virtual environment activated), start the FastAPI server:
 
 ```bash
 # From the project root
 python backend/server.py
 ```
 
-The server will initialize the Qdrant collection `rag_documents` and start on:
+The server will initialize the Qdrant collection `rag_documents`, serve the production React app, and start on:
 - **Application UI**: [http://localhost:8000](http://localhost:8000)
 - **Interactive Swagger Docs**: [http://localhost:8000/docs](http://localhost:8000/docs)
 

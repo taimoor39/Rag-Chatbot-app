@@ -10,6 +10,7 @@ qdrant_client = QdrantClient(
     port=settings.QDRANT_PORT,
     api_key=settings.QDRANT_API_KEY,
     timeout=10,
+    check_compatibility=False,
 )
 
 def ensure_collection_exists() -> None:

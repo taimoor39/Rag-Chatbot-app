@@ -61,9 +61,18 @@ def start_worker():
     logger.info(f"  Listening on Queue: '{settings.VALKEY_QUEUE_NAME}'")
     logger.info("==================================================")
 
-    # Verify Valkey connectivity
-    if not check_valkey_health():
-        logger.error("Could not connect to Valkey. Ensure the Valkey docker container is running!")
+    # Verify Valkey connectivity with retries
+    connected = False
+    for attempt in range(1, 11):
+        if check_valkey_health():
+            connected = True
+            logger.info("Successfully connected to Valkey.")
+            break
+        logger.warning(f"Waiting for Valkey at {settings.VALKEY_HOST}:{settings.VALKEY_PORT}... (attempt {attempt}/10)")
+        time.sleep(2)
+
+    if not connected:
+        logger.error("Could not connect to Valkey. Ensure the Valkey service is running!")
         sys.exit(1)
 
     client = get_valkey_client()

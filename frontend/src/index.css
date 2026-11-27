@@ -77,6 +77,7 @@ body {
   align-items: center;
   gap: 10px;
   letter-spacing: -0.2px;
+  margin-bottom: 12px;
 }
 
 .brand-icon-wrap {
@@ -116,6 +117,7 @@ body {
   transition: all 0.2s ease;
   font-size: 0.88rem;
   font-weight: 500;
+  cursor: pointer;
 }
 
 .btn-new-chat:hover {
@@ -141,6 +143,15 @@ body {
   font-weight: 700;
 }
 
+.badge-count {
+  font-size: 0.7rem;
+  background-color: #374151;
+  color: #d1d5db;
+  padding: 2px 6px;
+  border-radius: 10px;
+  font-weight: 600;
+}
+
 /* Upload Dropzone */
 .dropzone {
   border: 1.5px dashed var(--border-subtle);
@@ -150,6 +161,7 @@ body {
   cursor: pointer;
   background-color: rgba(255, 255, 255, 0.015);
   transition: all 0.2s ease;
+  margin-top: 8px;
 }
 
 .dropzone:hover, .dropzone.dragover {
@@ -175,6 +187,7 @@ body {
   font-size: 0.7rem;
   color: var(--text-muted);
   margin-top: 3px;
+  margin-bottom: 0;
 }
 
 /* Indexing Progress Indicator */
@@ -184,7 +197,6 @@ body {
   border-radius: var(--radius-md);
   padding: 12px;
   margin-top: 12px;
-  display: none;
 }
 
 .indexing-title {
@@ -204,8 +216,13 @@ body {
 }
 
 .progress-bar-animated-custom {
+  height: 100%;
   background: linear-gradient(90deg, #10a37f, #20c997);
   transition: width 0.3s ease;
+}
+
+.progress-bar-error {
+  background: #ff6b6b !important;
 }
 
 /* Documents List */
@@ -290,11 +307,21 @@ body {
   font-size: 0.72rem;
 }
 
+.status-badge.degraded {
+  background: rgba(239, 68, 68, 0.1);
+  border-color: rgba(239, 68, 68, 0.2);
+  color: #ff6b6b;
+}
+
 .status-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
   background-color: var(--accent-emerald);
+}
+
+.status-dot.degraded {
+  background-color: #ff6b6b;
 }
 
 /* ==========================================================================
@@ -479,6 +506,7 @@ body {
   background-color: transparent;
   padding: 2px 0;
   color: var(--text-primary);
+  width: 100%;
 }
 
 .bubble-content p {

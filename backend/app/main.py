@@ -19,6 +19,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 FRONTEND_DIR = Path(__file__).resolve().parent.parent.parent / "frontend"
+FRONTEND_DIST = FRONTEND_DIR / "dist"
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
@@ -80,8 +81,19 @@ async def health_check():
         "chat_model": settings.CHAT_MODEL,
     }
 
-# Serve frontend static assets if available
-if FRONTEND_DIR.exists():
+# Serve frontend static assets
+if FRONTEND_DIST.exists():
+    dist_assets = FRONTEND_DIST / "assets"
+    if dist_assets.exists():
+        app.mount("/assets", StaticFiles(directory=str(dist_assets)), name="assets")
+
+    @app.get("/", tags=["Frontend"])
+    async def serve_index():
+        index_file = FRONTEND_DIST / "index.html"
+        if index_file.exists():
+            return FileResponse(str(index_file))
+        return {"message": "Frontend index.html not yet built"}
+elif FRONTEND_DIR.exists():
     app.mount("/static", StaticFiles(directory=str(FRONTEND_DIR)), name="static")
 
     @app.get("/", tags=["Frontend"])
