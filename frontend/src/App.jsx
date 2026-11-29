@@ -1,9 +1,13 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import Sidebar from './components/Sidebar';
 import ChatArea from './components/ChatArea';
+import LoginScreen from './components/LoginScreen';
 import { API } from './services/api';
+import { auth, onAuthStateChanged, logout } from './services/firebase';
 
 export default function App() {
+  const [user, setUser] = useState(null);
+  const [authLoading, setAuthLoading] = useState(true);
   const [messages, setMessages] = useState([]);
   const [documents, setDocuments] = useState([]);
   const [isGenerating, setIsGenerating] = useState(false);
@@ -20,6 +24,16 @@ export default function App() {
   });
 
   const pollingRef = useRef(null);
+
+  // 1. Subscribe to Firebase Auth state
+  useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser);
+      setAuthLoading(false);
+    });
+
+    return () => unsubscribe();
+  }, []);
 
   // 1. Fetch Backend Health
   const checkHealth = useCallback(async () => {
@@ -217,15 +231,30 @@ export default function App() {
     });
   };
 
+  if (authLoading) {
+    return (
+      <div className="auth-loading-overlay">
+        <span className="spinner-auth" style={{ width: 32, height: 32, borderTopColor: '#10a37f' }}></span>
+        <span>Initializing Chatbot-1122...</span>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return <LoginScreen />;
+  }
+
   return (
     <div className="app-container">
       <Sidebar
         documents={documents}
         indexing={indexing}
         health={health}
+        user={user}
         onNewChat={handleNewChat}
         onUpload={handleUpload}
         onDeleteDoc={handleDeleteDoc}
+        onLogout={logout}
       />
 
       <ChatArea

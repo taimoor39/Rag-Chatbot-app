@@ -4,9 +4,11 @@ export default function Sidebar({
   documents = [],
   indexing = {},
   health = {},
+  user = null,
   onNewChat,
   onUpload,
   onDeleteDoc,
+  onLogout,
 }) {
   const fileInputRef = useRef(null);
   const [isDragOver, setIsDragOver] = useState(false);
@@ -58,7 +60,7 @@ export default function Sidebar({
               <path d="M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5"></path>
             </svg>
           </div>
-          <span>RAG ChatGPT</span>
+          <span>Chatbot-1122</span>
           <span className="brand-badge">Valkey</span>
         </div>
 
@@ -156,6 +158,47 @@ export default function Sidebar({
           )}
         </div>
       </div>
+
+      {/* User Profile Bar */}
+      {user && (
+        <div className="user-profile-section">
+          <div className="user-profile-info">
+            {user.photoURL ? (
+              <img
+                src={user.photoURL}
+                alt={user.displayName || 'User'}
+                className="user-avatar"
+                referrerPolicy="no-referrer"
+              />
+            ) : (
+              <div className="user-avatar-placeholder">
+                {(user.displayName || user.email || 'U')[0].toUpperCase()}
+              </div>
+            )}
+            <div className="user-text">
+              <span className="user-name" title={user.displayName || 'User'}>
+                {user.displayName || 'User'}
+              </span>
+              <span className="user-email" title={user.email || ''}>
+                {user.email || ''}
+              </span>
+            </div>
+          </div>
+
+          <button
+            className="btn-logout"
+            type="button"
+            title="Sign out"
+            onClick={onLogout}
+          >
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+              <polyline points="16 17 21 12 16 7"></polyline>
+              <line x1="21" y1="12" x2="9" y2="12"></line>
+            </svg>
+          </button>
+        </div>
+      )}
 
       {/* Sidebar Footer with Health Status */}
       <div className="sidebar-footer">
